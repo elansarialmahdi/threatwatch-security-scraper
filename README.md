@@ -1,5 +1,7 @@
 # ThreatWatch — Automated Security News Scraper & CVE Dashboard
 
+[![CI](https://github.com/elansarialmahdi/threatwatch-security-scraper/actions/workflows/ci.yml/badge.svg)](https://github.com/elansarialmahdi/threatwatch-security-scraper/actions/workflows/ci.yml)
+
 A Python-based cybersecurity news scraper, CVE extractor, SQLite threat database, and real-time threat monitoring dashboard.
 
 ## Features
