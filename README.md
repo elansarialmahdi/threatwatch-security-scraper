@@ -4,6 +4,28 @@
 
 A Python-based cybersecurity news scraper, CVE extractor, SQLite threat database, and real-time threat monitoring dashboard.
 
+## Screenshots
+
+### Dashboard Overview & Threat Analytics
+Live KPI metrics, clickable **Threat Severity Breakdown**, and **Coverage by Source** across all monitored cybersecurity feeds.
+
+![ThreatWatch Dashboard Overview](docs/screenshots/dashboard-overview.png)
+
+### Live Threat Feed & CVE Watchlist
+Searchable, multi-facet threat feed paired with a sticky **CVE Watchlist** sidebar linking every extracted vulnerability directly to the NIST NVD.
+
+![Threat Feed and CVE Watchlist](docs/screenshots/threat-feed-watchlist.png)
+
+### Cross-Source CVE Correlation
+Click any CVE in the watchlist or inside an article card to isolate every advisory and news story referencing that vulnerability across sources.
+
+![Cross-Source CVE Filtering](docs/screenshots/cve-correlation-filter.png)
+
+### Scraper Health & Run Diagnostics
+Built-in run history modal displaying per-source status, scraping method (`rss`, `html_fallback`, `cisa_kev`), item counts, extracted CVEs, and response times.
+
+![Scraper Health and Run History Modal](docs/screenshots/scraper-health-modal.png)
+
 ## Features
 
 - **Multi-Source Web Scraping (`scraper/`)**: Collects security news and advisories from:
