@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThreatWatch — Security News & CVE Intelligence Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>ThreatWatch</h1>
+          <p class="subtitle">Automated Security News Scraper &amp; CVE Threat Monitor</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="sync-pill" id="syncPill" title="Background scraper status">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="syncText">Loading status...</span>
+        </div>
+        <button class="btn btn-ghost" id="btnHealth" type="button">Scraper Health</button>
+        <div class="export-group">
+          <button class="btn btn-ghost" id="btnExportCsv" type="button">CSV</button>
+          <button class="btn btn-ghost" id="btnExportJson" type="button">JSON</button>
+        </div>
+        <button class="btn btn-primary" id="btnScrape" type="button">
+          <svg class="btn-icon" id="scrapeSpinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <polyline points="21 3 21 9 15 9"/>
+          </svg>
+          <span id="btnScrapeLabel">Scrape Now</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Cards -->
+    <section class="kpi-grid" aria-label="Key Threat Metrics">
+      <article class="kpi-card">
+        <div class="kpi-label">Total Advisories &amp; News</div>
+        <div class="kpi-value" id="kpiTotalArticles">—</div>
+        <div class="kpi-meta" id="kpiArticlesWithCves">Loading...</div>
+      </article>
+      <article class="kpi-card kpi-accent-cyan">
+        <div class="kpi-label">Unique CVEs Tracked</div>
+        <div class="kpi-value" id="kpiTotalCves">—</div>
+        <div class="kpi-meta">Linked directly to NVD</div>
+      </article>
+      <article class="kpi-card kpi-accent-red">
+        <div class="kpi-label">Critical &amp; High Threats</div>
+        <div class="kpi-value" id="kpiCriticalHigh">—</div>
+        <div class="kpi-meta" id="kpiCriticalBreakdown">—</div>
+      </article>
+      <article class="kpi-card kpi-accent-green">
+        <div class="kpi-label">Monitored Sources</div>
+        <div class="kpi-value" id="kpiSources">—</div>
+        <div class="kpi-meta" id="kpiLastRunMeta">Checking last run...</div>
+      </article>
+    </section>
+
+    <!-- Visual Analytics Row -->
+    <section class="analytics-grid" aria-label="Threat Distribution">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Threat Severity Breakdown</h2>
+          <span class="panel-hint">Click a severity to filter</span>
+        </div>
+        <div class="severity-bar" id="severityBar" role="img" aria-label="Severity distribution bar"></div>
+        <div class="severity-legend" id="severityLegend"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Coverage by Source</h2>
+          <span class="panel-hint">Click a source to filter</span>
+        </div>
+        <div class="source-bars" id="sourceBars"></div>
+      </div>
+    </section>
+
+    <!-- Main Workspace: Feed + CVE Watchlist -->
+    <section class="workspace-grid">
+      <!-- Left: Threat News Feed -->
+      <div class="feed-column">
+        <div class="panel filter-panel">
+          <div class="filter-row">
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input
+                type="search"
+                id="searchInput"
+                placeholder="Search threats, vendors, keywords, or CVE-2026-..."
+                autocomplete="off"
+              />
+            </div>
+
+            <select id="sourceFilter" aria-label="Filter by source">
+              <option value="">All Sources</option>
+            </select>
+
+            <select id="severityFilter" aria-label="Filter by severity">
+              <option value="">All Severities</option>
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="info">Info</option>
+            </select>
+
+            <select id="categoryFilter" aria-label="Filter by category">
+              <option value="">All Categories</option>
+            </select>
+
+            <label class="toggle-chip">
+              <input type="checkbox" id="cveOnlyToggle" />
+              <span>CVEs Only</span>
+            </label>
+          </div>
+
+          <div class="active-filters" id="activeFilters"></div>
+        </div>
+
+        <div class="feed-header">
+          <h2 id="feedTitle">Latest Security Intelligence</h2>
+          <span class="feed-count" id="feedCount">0 items</span>
+        </div>
+
+        <div class="article-list" id="articleList">
+          <div class="empty-state">Loading threat intelligence feed...</div>
+        </div>
+
+        <div class="pagination-bar" id="paginationBar" hidden>
+          <button class="btn btn-ghost" id="btnLoadMore" type="button">Load More Articles</button>
+        </div>
+      </div>
+
+      <!-- Right: CVE Watchlist -->
+      <aside class="cve-column">
+        <div class="panel cve-panel">
+          <div class="panel-header">
+            <h2>CVE Watchlist</h2>
+            <span class="badge badge-neutral" id="cveListCount">0</span>
+          </div>
+          <div class="cve-search">
+            <input
+              type="search"
+              id="cveSearchInput"
+              placeholder="Filter CVE ID (e.g. CVE-2026)..."
+              autocomplete="off"
+            />
+          </div>
+          <div class="cve-list" id="cveList">
+            <div class="empty-state">Loading extracted CVEs...</div>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Scraper Health Modal -->
+  <div class="modal-backdrop" id="healthModal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="healthModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 id="healthModalTitle">Scraper Health &amp; Run History</h2>
+          <p class="subtitle">Diagnostics across RSS feeds, HTML fallbacks, and CISA KEV</p>
+        </div>
+        <button class="btn btn-ghost" id="btnCloseHealth" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" id="healthModalBody">
+        Loading scrape history...
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
